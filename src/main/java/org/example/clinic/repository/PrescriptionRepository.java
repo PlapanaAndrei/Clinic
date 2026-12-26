@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface PrescriptionRepository extends JpaRepository<Prescription, Long> {
     boolean existsByAppointmentId(Long appointmentId);
-    List<Prescription> findByAppointmentId(Long patientId);
+    List<Prescription> findByAppointmentPatientId(Long patientId);
 }
