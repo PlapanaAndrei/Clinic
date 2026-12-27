@@ -16,4 +16,4 @@ dto/         request/response + validări service/     logică de business (5 se
 controller/  endpoint-uri REST (5)      utils/       excepții + GlobalExceptionHandler
 validation/  constrângere proprie @ValidCnp
 ```
-Documentul cu cerințe: `docs/Cerinte_Business.md`. Ghid de învățare: `docs/GHID_PAS_CU_PAS.md`.
+Documentul cu cerințe: `docs/Cerinte_Business.md`.
