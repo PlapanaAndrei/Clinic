@@ -1,0 +1,474 @@
+Testul 1 - Creem un pacient
+
+POST /api/patients
+
+Rezultat: 201 Created
+
+{
+"id":1,
+"firstName":"Ion",
+"lastName":"Popescu",
+"cnp":"5001011345676",
+"email":"ion.popescu@example.com",
+"phone":"0722123456",
+"birthDate":"2000-01-01"
+}
+
+Testul 2 - CNP invalid (am schimbat ultima cifra a CNP-ului din testul anterior
+
+POST /api/patients
+
+Rezultat: 400 Bad Request
+
+"cnp": "5001011345670"
+
+{
+"timestamp":"2026-12-28T10:15:30.123",
+"status":400,
+"errors":{"cnp":"CNP is not valid"}
+}
+
+Testul 3 - Acelasi pacient a doua oara
+
+POST /api/patients
+
+Rezultat: 409 Conflict
+
+{
+"timestamp":"2026-12-28T10:15:31.456",
+"status":409,
+"error":"A patient with this CNP already exists"
+}
+
+Testul 4 - Listam pacientii
+
+GET /api/patients
+
+Rezultat: 200 OK
+
+[
+{
+"id":1,
+"firstName":"Ion",
+"lastName":"Popescu",
+"cnp":"5001011345676",
+"email":"ion.popescu@example.com",
+"phone":"0722123456",
+"birthDate":"2000-01-01"
+}
+]
+
+Testul 5 - Un pacient dupa id
+
+GET /api/patients/1
+
+Rezultat: 200 OK
+
+Testul 6 - Modificam pacientul
+
+PUT /api/patients/1
+
+Rezultat: 200 OK
+
+am schimbat telefonul: "phone": "0733999888"
+
+Testul 7 - Pacient inexistent
+
+GET /api/patients/9999
+
+Rezultat: 404 Not Found
+
+{
+"timestamp":"2026-12-28T10:16:02.789",
+"status":404,
+"error":"Patient not found: 99999"
+}
+
+Testul 8 - Creez un medic
+
+POST /api/doctors
+
+Rezultat: 201 Created
+
+{
+"id":1,
+"firstName":"Maria",
+"lastName":"Ionescu",
+"email":"maria.ionescu@clinic.com",
+"specialty":"Cardiology"
+}
+
+Testul 9 - Medici dupa specialitate
+
+GET /api/doctors?specialty=cardiology
+
+Rezultat: 200 OK
+
+Testul 10 - Un medic dupa id
+
+GET /api/doctors/1
+
+Rezultat: 200 OK
+
+Testul 11 - Primul medicament
+
+POST /api/medications
+
+Rezultat : 201 Created
+
+{
+"name": "Aspirin 100mg",
+"activeSubstance": "Acetylsalicylic acid"
+}
+
+{
+"id":1,
+"name":"Aspirin 100mg",
+"activeSubstance":"Acetylsalicylic acid"
+}
+
+Testul 12 - Al doilea medicament
+
+POST /api/medications
+
+{
+"name": "Paracetamol 500mg",
+ "activeSubstance": "Paracetamol"
+}
+
+Rezultat: 201 Created cu ("id":2)
+
+Testul 13 - Catalogul
+
+GET /api/medications
+
+Rezultat: 200 OK
+
+Testul 14 - Creez o programare
+
+POST /api/appointments
+
+Rezultat: 201 Created. Stare initiala SCHEDULED
+
+{
+"id":1,
+"patientId":1,
+"patientName":"Ion Popescu",
+"doctorId":1,
+"doctorName":"Maria Ionescu",
+"dateTime":"2099-01-15T10:00:00",
+"status":"SCHEDULED",
+"reason":"Check-up"
+}
+
+Testul 15 - Acelasi medic, aceeasi ora
+
+POST /api/appointments
+
+"reason": "Another"
+
+Rezultat: 409 Conflic
+
+{
+"timestamp":"2026-12-28T10:17:10.321",
+"status":409,
+"error":"Doctor is already booked at 2099-01-15T10:00"
+}
+
+Testul 16 - O programare dupa id
+
+GET /api/appointments/1
+
+Rezultat: 200 OK
+
+Testul 17 - Programarile unui pacient
+
+GET /api/appointments?patientId=1
+
+Rezultat: 200 OK
+
+Testul 18 - Reteta inainte ca programarea sa fie finalizata
+
+POST /api/prescriptions
+
+{
+"appointmentId": 1,
+"medicationIds": [1],
+"notes": "test"
+}
+
+Rezultat: 409 Conflict. Programarea este inca in SCHEDULED
+
+Testul 19 - Finalizez programarea
+
+PATCH /api/appointments/1/complete
+
+Rezultat: 200 OK, cu "status":"COMPLETED
+
+Testul 20 - Anulez o programare deja finalizata
+
+PATCH /api/appointments/1/cancel
+
+Rezultat: 409 Conflict
+
+{
+timestamp":"2026-12-28T10:18:30.200",
+"status":409,
+"error":"Only SCHEDULED appointments can be changed, current status: COMPLETED"
+}
+
+Testul 21 - Emitere reteta
+
+POST /api/prescriptions
+
+{
+  "appointmentId": 1,
+  "medicationIds": [1, 2],
+  "notes": "One tablet every 8 hours after meals"
+}
+
+Rezultat: 201 Created
+
+{
+"id":1,
+"appointmentId":1,
+"patientName":"Ion Popescu",
+"doctorName":"Maria Ionescu",
+"issuedAt":"2026-12-28T10:19:05.456",
+"notes":"One tablet every 8 hours after meals",
+"medications":[
+    {"id":1,
+    "name":"Aspirin 100mg",
+    "activeSubstance":"Acetylsalicylic acid"},
+    {"id":2,
+    "name":"Paracetamol 500mg",
+    "activeSubstance":"Paracetamol"}
+    ]}
+
+Testul 22 - O reteta dupa id
+
+GET /api/prescriptions/1
+
+Rezultat: 200 OK
+
+Testul 23 - Retetele unui pacient
+
+GET /api/prescriptions?patientId=1
+
+Rezultat: 200 OK
+
+Testul 24 - Stergerea unui pacient cu programari
+
+DELETE /api/patients/1
+
+Rezultat: 409 Conflict. Baza nu permite stergerea unui pacient referit de o programare
+
+{
+"timestamp":"2026-12-28T10:20:00.300",
+"status":409,
+"error":"Operation violates a database constraint (duplicate or referenced record)"
+}
+
+Testul 25 - Pacient fara niciun camp
+
+POST /api/patients, fara body{}
+
+Rezultat: 400
+
+{
+"timestamp":"...",
+"status":400,
+"errors":
+    {
+    "firstName":"First name is required",
+    "lastName":"Last name is required",
+    "cnp":"CNP is required",
+    "email":"Email is required",
+    "birthDate":"Birth date is required"
+    }
+}
+
+Telefonul nu apare deoarece este optional
+
+Testul 26 - Email cu format gresit
+
+POST /api/patients cu "email": "nu-e-email"
+
+Rezultat: 400,
+
+"errors":{"email":"Invalid email format"}
+
+Testul 27 - Telefon invalid
+
+POST /api/patients cu "phone": "abc"
+
+Rezultat: 400
+
+"errors":{"phone":"Phone must contain 10-15 digits"}
+
+Testul 28 - Data nasterii in viitor
+
+POST /api/patients cu "birthDate": "2090-01-01"
+
+Rezultat: 400
+
+"errors":{"birthDate":"Birth date must be in the past"}
+
+Testul 29 - Data intr-un format necunoscut
+
+POST /api/patients cu "birthDate": "ieri"
+
+Rezultat: 400
+
+{
+"timestamp":"...",
+"status":400,
+"error":"Malformed JSON request or invalid field format"
+}
+
+Testul 30 - Acelasi email, alt CNP
+
+POST /api/patients cu "cnp": "6005151345685"
+
+Rezultat: 409
+
+"error":"A patient with this email already exists"
+
+Testul 31 - Medic cu email invalid si fara specialitate
+
+POST /api/doctors
+
+{
+"firstName": "Maria",
+"lastName": "Ionescu",
+"email": "nu-e-email"
+}
+
+Rezultat: 400
+
+"errors":{"email":"Invalid email format","specialtyName":"Specialty is required"}
+
+Testul 32 - Acelasi medic a doua oara
+
+POST /api/doctors
+
+Rezultat: 409
+
+"error":"A doctor with this email already exists"
+
+Testul 33 - Aceeasi specialitate cu litera mica
+
+POST /api/doctors cu "email": "alt.medic@clinic.com" si "specialtyName": "cardiology"
+
+Rezultat: 201
+
+Specialitatea existentă este refolosită, nu se creează un duplicat (în specialties rămâne un singur rând).
+
+Testul 34 - Medicament cu nume gol
+
+POST /api/medications
+
+{
+"name": "",
+"activeSubstance": "X"
+}
+
+Rezultat: 400
+
+"errors":{"name":"Medication name is required"}
+
+Testul 35 - Medicament duplicat
+
+POST /api/medications
+
+{
+"name": "Aspirin 100mg",
+"activeSubstance": "Acetylsalicylic acid"
+}
+
+Rezultat: 409
+
+"error":"Medication already exists: Aspirin 100mg"
+
+Testul 36 - Programare in trecut
+
+POST /api/appointments cu "dateTime": "2000-01-15T10:00:00"
+
+Rezultat: 400
+
+"errors":{"dateTime":"Appointment must be in the future"}
+
+Testul 37 - Pacient sau medic inexistent
+
+POST /api/appointments cu "patientId": 99999
+
+Rezultat: 404
+
+"error":"Patient not found: 99999"
+
+cu "doctorId": 9999 in loc: 404, "error":"Doctor not found: 9999"
+
+Testul 38 - Programari fara parametru
+
+GET /api/appointments (fara ?patientId=)
+
+Rezultat: 400 Bad Request. Parametrul patientId este obligatoriu. Acelasi lucru la GET /api/prescriptions
+
+Testul 39 - Anulare si reprogramare
+
+Creem o a doua programare cu JSON-ul A și "dateTime": "2099-01-16T10:00:00" (rezultat 201, id 2),
+Apoi PATCH /api/appointments/2/cancel → 200, "status":"CANCELLED".
+Repetam anularea → 409 (Only SCHEDULED appointments can be changed, current status: CANCELLED).
+Apoi creem din nou o programare la aceeași oră, 2099-01-16T10:00:00, cu același medic: 201, pentru că programarea anulată a eliberat intervalul.
+
+Testul 40 - Reteta fara medicamente
+
+POST /api/prescriptions
+
+{
+"appointmentId": 1,
+"medicationIds": []
+}
+
+Rezultat: 400
+
+"errors":{"medicationIds":"At least one medication is required"}
+
+Testul 41 - Reteta cu medicament inexistent
+
+POST /api/prescriptions pe o programare finalizata care nu are inca reteta cu "medicationIds": [1, 99999]
+
+Rezultat: 404
+
+"error":"Medication not found: [99999]"
+
+Testul 42 - A doua reteta pe acceasi programare
+
+POST /api/prescriptions
+
+{
+  "appointmentId": 1,
+  "medicationIds": [1, 2],
+  "notes": "One tablet every 8 hours after meals"
+}
+
+Rezultat: 409
+
+"error":"A prescription already exists for appointment 1"
+
+Testul 43 - Programare sau retetz inexistents
+
+POST /api/prescriptions cu "appointmentId": 99999
+
+Rezultat: 404
+
+"error":"Appointment not found: 99999"
+
+GET /api/prescriptions/9999
+
+Rezultat: 404
+
+"error":"Prescription not found: 99999"
+
+
+
