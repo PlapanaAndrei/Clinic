@@ -1,5 +1,6 @@
 package org.example.clinic.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import org.example.clinic.validation.ValidCnp;
 
@@ -7,6 +8,7 @@ import java.time.LocalDate;
 
 public record PatientRequest(
         @NotBlank(message = "First name is required")
+        @Schema(example = "Ion")
         String firstName,
 
         @NotBlank(message = "Last name is required")
@@ -14,6 +16,7 @@ public record PatientRequest(
 
         @NotBlank(message = "CNP is required")
         @ValidCnp(message = "CNP is not valid")
+        @Schema(description = "Romanian personal numeric code (13 digits).", example = "5001011345676")
         String cnp,
 
         @NotBlank(message = "Email is required")
